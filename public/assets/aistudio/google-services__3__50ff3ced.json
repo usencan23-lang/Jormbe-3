@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "862403090512",
+    "project_id": "joembe",
+    "storage_bucket": "joembe.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:862403090512:android:1ba465d54da4c9edb45955",
+        "android_client_info": {
+          "package_name": "com.aistudio.joembe.mbkvzp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "862403090512-kop9ohau2dacrdn6u80kjb9eqevbantb.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.joembe.mbkvzp",
+            "certificate_hash": "1c6309600e6b30debb9543890c34284ae2fd8f16"
+          }
+        },
+        {
+          "client_id": "862403090512-dnt7b3r7qm2jb5of0atvg6qm8l5rmqpa.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCTZyDbpNDQ5ctPIrrsdQ-haH4k-faHL40"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "862403090512-dnt7b3r7qm2jb5of0atvg6qm8l5rmqpa.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

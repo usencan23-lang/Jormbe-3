@@ -77,9 +77,12 @@ class JoembeRepository(private val firestore: FirebaseFirestore?) {
 
     constructor(context: Context) : this(
         if (FirebaseApp.getApps(context.applicationContext).isNotEmpty()) {
-            FirebaseFirestore.getInstance(
-                context.applicationContext.getString(R.string.firestore_database_id),
-            )
+            val dbId = context.applicationContext.getString(R.string.firestore_database_id).trim()
+            if (dbId.isEmpty() || dbId == "(default)") {
+                FirebaseFirestore.getInstance()
+            } else {
+                FirebaseFirestore.getInstance(dbId)
+            }
         } else {
             null
         },

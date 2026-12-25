@@ -14,7 +14,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.aistudio.joembe.mxbkql"
+        applicationId = "com.aistudio.joembe.mbkvzp"
         minSdk = 24
         targetSdk = 36
         versionCode = 1

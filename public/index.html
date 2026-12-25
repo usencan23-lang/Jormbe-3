@@ -139,16 +139,15 @@
       } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
       const app = initializeApp({
-        apiKey: "AIzaSyDOErAlfkuUG4pgz1LYxx3OAm9-rstzqqU",
-        authDomain: "gen-lang-client-0907902769.firebaseapp.com",
-        projectId: "gen-lang-client-0907902769",
-        storageBucket: "gen-lang-client-0907902769.firebasestorage.app",
-        messagingSenderId: "609858661480",
+        apiKey: "AIzaSyAJGQ9THBXh2T2zrVCc2bc_EFcDqBUY1Yo",
+        authDomain: "joembe.firebaseapp.com",
+        projectId: "joembe",
+        storageBucket: "joembe.firebasestorage.app",
+        messagingSenderId: "862403090512",
+        appId: "1:862403090512:web:c95902158d605a65b45955",
+        measurementId: "G-QKVFLDE36M",
       });
-      const db = getFirestore(
-        app,
-        "ai-studio-android-joembe1-87c0d54b-8ed1-453f-821a-28637cd8941c"
-      );
+      const db = getFirestore(app);
 
       const listEl = document.getElementById("storeList");
       const statusEl = document.getElementById("statusNote");
