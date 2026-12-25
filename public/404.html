@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Membuka Katalog JOEMBE...</title>
+    <script>
+      (function () {
+        var path = window.location.pathname || "/";
+        var match = path.match(/^(.*)\/toko\/([^/]+)\/?$/);
+        if (match && match[2]) {
+          var base = match[1] || "";
+          var slug = decodeURIComponent(match[2]);
+          window.location.replace(
+            base + "/toko.html?id=" + encodeURIComponent(slug)
+          );
+          return;
+        }
+        var tokoOnly = path.match(/^(.*)\/toko\/?$/);
+        if (tokoOnly) {
+          var tokoBase = tokoOnly[1] || "";
+          window.location.replace(tokoBase + "/toko.html?id=joembe-utama");
+          return;
+        }
+        var rootBase = path.replace(/\/[^/]*$/, "");
+        window.location.replace((rootBase || "") + "/index.html");
+      })();
+    </script>
+  </head>
+  <body>
+    <p style="font-family: sans-serif; padding: 24px; text-align: center;">
+      Mengalihkan ke katalog toko JOEMBE...
+      <a href="./index.html">Klik di sini jika tidak berpindah otomatis.</a>
+    </p>
+  </body>
+</html>

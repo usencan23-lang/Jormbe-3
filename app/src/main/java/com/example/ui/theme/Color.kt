@@ -1,0 +1,36 @@
+package com.example.ui.theme
+
+import androidx.compose.ui.graphics.Color
+
+// JOEMBE Exact Palette
+val CanvasWarm = Color(0xFFF8F8F6)
+val StageNeutral = Color(0xFFEFEFEC)
+val PureWhite = Color(0xFFFFFFFF)
+val InkDark = Color(0xFF171717)
+val MutedText = Color(0xFF525252)
+val SubtleText = Color(0xFF737373)
+val BorderHairline = Color(0xFFE4E4E0)
+val BorderDashed = Color(0xFFD4D4CE)
+val PinePrimary = Color(0xFF1B4332)
+val PineDark = Color(0xFF143326)
+val PineTint = Color(0x1A1B4332)
+val PineTintSoft = Color(0x0D1B4332)
+val ErrorRed = Color(0xFF991B1B)
+val ErrorBg = Color(0xFFFEF2F2)
+val ErrorBorder = Color(0xFFFECACA)
+val TeakStroke = Color(0xFF5D4632)
+val TeakMid = Color(0xFF8C735B)
+val TeakGrain = Color(0xFFC7B9A6)
+val TeakFill = Color(0xFFE9E5DC)
+val TeakInner = Color(0xFFF4F1EA)
+val TeakTick = Color(0xFF8C897F)
+val TeakLabel = Color(0xFF66635B)
+val DisabledGray = Color(0xFFA3A3A3)
+
+// RGB Typewriter headline palette (matches original CSS rgb-text-flow)
+val RgbRose = Color(0xFFE11D48)
+val RgbAmber = Color(0xFFD97706)
+val RgbGreen = Color(0xFF16A34A)
+val RgbSky = Color(0xFF0284C7)
+val RgbViolet = Color(0xFF7C3AED)
+val WhatsAppGreen = Color(0xFF16A34A)

@@ -1,0 +1,992 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Katalog Toko — JOEMBE</title>
+    <meta
+      name="description"
+      content="Lihat katalog produk toko lokal di JOEMBE (Jualen Online Etam Muara Bengkal) langsung di browser tanpa perlu download aplikasi."
+    />
+    <meta name="theme-color" content="#1B4332" />
+    <style>
+      :root {
+        --bg: #f8f8f6;
+        --surface: #ffffff;
+        --border: #e5e5e0;
+        --ink: #171717;
+        --muted: #57534e;
+        --subtle: #78716c;
+        --primary: #1b4332;
+        --primary-soft: #eef5f1;
+        --wa: #16a34a;
+        --wa-dark: #15803d;
+        --radius: 12px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+      }
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: rgba(255, 255, 255, 0.96);
+        border-bottom: 1px solid var(--border);
+        backdrop-filter: blur(8px);
+      }
+      .topbar-inner {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+        color: var(--primary);
+        font-weight: 800;
+        font-size: 16px;
+        letter-spacing: 0.04em;
+      }
+      .brand-dot {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: var(--primary);
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: 800;
+      }
+      .container {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 16px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 0 16px;
+        border-radius: 10px;
+        border: 1px solid transparent;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: opacity 0.15s ease, transform 0.1s ease;
+        white-space: nowrap;
+      }
+      .btn:active {
+        transform: scale(0.98);
+      }
+      .btn-primary {
+        background: var(--primary);
+        color: #fff;
+      }
+      .btn-wa {
+        background: var(--wa);
+        color: #fff;
+      }
+      .btn-wa:hover {
+        background: var(--wa-dark);
+      }
+      .btn-outline {
+        background: var(--surface);
+        color: var(--ink);
+        border-color: var(--border);
+      }
+      .btn-sm {
+        min-height: 40px;
+        padding: 0 12px;
+        font-size: 13px;
+      }
+      .store-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 20px;
+        margin-bottom: 16px;
+      }
+      .store-head {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .store-avatar {
+        width: 68px;
+        height: 68px;
+        border-radius: 16px;
+        background: var(--primary-soft);
+        color: var(--primary);
+        border: 1px solid rgba(27, 67, 50, 0.15);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 26px;
+        font-weight: 800;
+        flex-shrink: 0;
+        overflow: hidden;
+      }
+      .store-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .store-info {
+        min-width: 0;
+        flex: 1;
+      }
+      .store-name {
+        margin: 0 0 4px;
+        font-size: 22px;
+        line-height: 1.25;
+        font-weight: 800;
+      }
+      .store-meta {
+        margin: 0 0 6px;
+        font-size: 13px;
+        color: var(--subtle);
+      }
+      .store-tagline {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.45;
+        color: var(--muted);
+      }
+      .store-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 16px;
+      }
+      .search-wrap {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+      .search-input {
+        flex: 1;
+        min-height: 44px;
+        padding: 0 14px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--ink);
+        font-size: 14px;
+        outline: none;
+      }
+      .search-input:focus {
+        border-color: var(--primary);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      @media (min-width: 700px) {
+        .grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 16px;
+        }
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      .card-img-wrap {
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        background: #f0f0ec;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        color: var(--subtle);
+        font-size: 28px;
+        font-weight: 700;
+      }
+      .card-img-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .card-body {
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        flex: 1;
+      }
+      .card-cat {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--primary);
+      }
+      .card-title {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1.35;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .card-price {
+        font-size: 16px;
+        font-weight: 800;
+        color: var(--ink);
+        margin-top: auto;
+      }
+      .card-stock {
+        font-size: 12px;
+        color: var(--subtle);
+      }
+      .card-actions {
+        margin-top: 6px;
+      }
+      .card-actions .btn {
+        width: 100%;
+      }
+      .status-box {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 28px 18px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .error-box {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #991b1b;
+        border-radius: var(--radius);
+        padding: 14px 16px;
+        margin-bottom: 14px;
+        font-size: 14px;
+      }
+      .footer-state {
+        padding: 22px 12px 36px;
+        text-align: center;
+        color: var(--subtle);
+        font-size: 13px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+      }
+      .spinner {
+        width: 24px;
+        height: 24px;
+        border: 3px solid var(--border);
+        border-top-color: var(--primary);
+        border-radius: 50%;
+        animation: spin 0.75s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .hidden {
+        display: none !important;
+      }
+      .site-footer {
+        border-top: 1px solid var(--border);
+        text-align: center;
+        padding: 20px 16px;
+        color: var(--subtle);
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="./">
+          <span class="brand-dot">J</span>
+          <span>JOEMBE</span>
+        </a>
+        <a id="topOpenAppBtn" class="btn btn-outline btn-sm" href="joembe://toko/joembe-utama">
+          Buka Aplikasi
+        </a>
+      </div>
+    </header>
+
+    <main class="container">
+      <div id="errorBanner" class="error-box hidden" role="alert"></div>
+
+      <section id="storeHeader" class="store-card hidden" aria-label="Informasi Toko">
+        <div class="store-head">
+          <div id="storeAvatar" class="store-avatar" aria-hidden="true">J</div>
+          <div class="store-info">
+            <h1 id="storeName" class="store-name">Memuat toko...</h1>
+            <p id="storeMeta" class="store-meta"></p>
+            <p id="storeTagline" class="store-tagline"></p>
+          </div>
+        </div>
+        <div class="store-actions">
+          <a id="waSellerBtn" class="btn btn-wa hidden" target="_blank" rel="noopener noreferrer">
+            WhatsApp Penjual
+          </a>
+          <a id="openAppBtn" class="btn btn-primary" href="joembe://toko/joembe-utama">
+            Buka di Aplikasi JOEMBE
+          </a>
+        </div>
+      </section>
+
+      <div id="searchWrap" class="search-wrap hidden">
+        <input
+          id="searchInput"
+          class="search-input"
+          type="search"
+          placeholder="Cari produk di toko ini..."
+          aria-label="Cari produk"
+        />
+      </div>
+
+      <section id="productGrid" class="grid" aria-label="Daftar Produk"></section>
+
+      <div id="emptyState" class="status-box hidden">
+        Belum ada produk aktif di toko ini.
+      </div>
+
+      <div id="initialLoader" class="footer-state">
+        <div class="spinner" aria-hidden="true"></div>
+        <span>Memuat katalog toko...</span>
+      </div>
+
+      <div id="bottomSentinel" class="footer-state hidden">
+        <div id="loadMoreSpinner" class="spinner hidden" aria-hidden="true"></div>
+        <span id="loadMoreLabel"></span>
+        <button id="loadMoreBtn" class="btn btn-outline btn-sm hidden" type="button">
+          Muat Produk Berikutnya
+        </button>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      JOEMBE — Jualen Online Etam Muara Bengkal
+    </footer>
+
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+      import {
+        collection,
+        doc,
+        documentId,
+        getDoc,
+        getDocs,
+        getFirestore,
+        increment,
+        limit,
+        orderBy,
+        query,
+        serverTimestamp,
+        setDoc,
+        startAfter,
+        updateDoc,
+        where,
+      } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+      const FIREBASE_CONFIG = {
+        apiKey: "AIzaSyDOErAlfkuUG4pgz1LYxx3OAm9-rstzqqU",
+        authDomain: "gen-lang-client-0907902769.firebaseapp.com",
+        projectId: "gen-lang-client-0907902769",
+        storageBucket: "gen-lang-client-0907902769.firebasestorage.app",
+        messagingSenderId: "609858661480",
+      };
+      const DATABASE_ID = "ai-studio-android-joembe1-87c0d54b-8ed1-453f-821a-28637cd8941c";
+      const DEFAULT_STORE_ID = "joembe-utama";
+      const PAGE_SIZE = 20;
+
+      const app = initializeApp(FIREBASE_CONFIG);
+      const db = getFirestore(app, DATABASE_ID);
+
+      const errorBanner = document.getElementById("errorBanner");
+      const storeHeader = document.getElementById("storeHeader");
+      const storeAvatar = document.getElementById("storeAvatar");
+      const storeNameEl = document.getElementById("storeName");
+      const storeMetaEl = document.getElementById("storeMeta");
+      const storeTaglineEl = document.getElementById("storeTagline");
+      const waSellerBtn = document.getElementById("waSellerBtn");
+      const openAppBtn = document.getElementById("openAppBtn");
+      const topOpenAppBtn = document.getElementById("topOpenAppBtn");
+      const searchWrap = document.getElementById("searchWrap");
+      const searchInput = document.getElementById("searchInput");
+      const productGrid = document.getElementById("productGrid");
+      const emptyState = document.getElementById("emptyState");
+      const initialLoader = document.getElementById("initialLoader");
+      const bottomSentinel = document.getElementById("bottomSentinel");
+      const loadMoreSpinner = document.getElementById("loadMoreSpinner");
+      const loadMoreLabel = document.getElementById("loadMoreLabel");
+      const loadMoreBtn = document.getElementById("loadMoreBtn");
+
+      let currentStore = null;
+      let loadedProducts = [];
+      let imageMap = new Map();
+      let seenIds = new Set();
+      let lastDoc = null;
+      let hasMore = true;
+      let isLoadingMore = false;
+      let useFallbackQuery = false;
+
+      function getWebDateKey() {
+        return new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Asia/Makassar",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        }).format(new Date());
+      }
+
+      function getOrCreateWebVisitorId() {
+        const key = "joembe_web_visitor_id_v1";
+        try {
+          const existing = window.localStorage.getItem(key);
+          if (existing && /^[a-zA-Z0-9_\-]{6,64}$/.test(existing)) return existing;
+        } catch {}
+        const buf = new Uint8Array(8);
+        if (window.crypto && window.crypto.getRandomValues) {
+          window.crypto.getRandomValues(buf);
+        } else {
+          for (let i = 0; i < buf.length; i++) buf[i] = Math.floor(Math.random() * 256);
+        }
+        const hex = Array.from(buf, (b) => b.toString(16).padStart(2, "0")).join("");
+        const id = "web_" + hex;
+        try {
+          window.localStorage.setItem(key, id);
+        } catch {}
+        return id;
+      }
+
+      const webVisitorId = getOrCreateWebVisitorId();
+      const webVisitorLabel = "Pengunjung Web #" + webVisitorId.slice(-4);
+
+      async function sendWebPresence(isOnline, incrementView = false) {
+        const dateKey = getWebDateKey();
+        const ref = doc(db, "analyticsDaily", dateKey, "visitors", webVisitorId);
+        const upd = {
+          label: webVisitorLabel,
+          source: "web",
+          online: Boolean(isOnline),
+          signedIn: false,
+          lastSeenAt: serverTimestamp(),
+        };
+        if (incrementView) upd.viewCount = increment(1);
+        try {
+          await updateDoc(ref, upd);
+        } catch (err) {
+          if (err && err.code === "not-found") {
+            try {
+              await setDoc(ref, {
+                dateKey,
+                visitorId: webVisitorId,
+                label: webVisitorLabel,
+                source: "web",
+                online: Boolean(isOnline),
+                signedIn: false,
+                viewCount: incrementView ? 1 : 0,
+                firstSeenAt: serverTimestamp(),
+                lastSeenAt: serverTimestamp(),
+              });
+            } catch {}
+          }
+        }
+      }
+
+      async function trackWebProductClick(prod) {
+        if (!prod || !prod.id) return;
+        const dateKey = getWebDateKey();
+        const ref = doc(db, "analyticsDaily", dateKey, "productViews", prod.id);
+        const safeName = String(prod.name || "Produk").trim().slice(0, 120) || "Produk";
+        const safeStore = String((currentStore && currentStore.storeName) || "").trim().slice(0, 80);
+        const safeCat = String(prod.category || "").trim().slice(0, 60);
+        const rawUrl = String(prod.imageUrl || "").trim();
+        const safeUrl = rawUrl.startsWith("https://") && rawUrl.length <= 300 ? rawUrl : "";
+        try {
+          await updateDoc(ref, {
+            productName: safeName,
+            storeName: safeStore,
+            category: safeCat,
+            imageUrl: safeUrl,
+            views: increment(1),
+            updatedAt: serverTimestamp(),
+          });
+        } catch (err) {
+          if (err && err.code === "not-found") {
+            try {
+              await setDoc(ref, {
+                dateKey,
+                productId: prod.id,
+                productName: safeName,
+                storeName: safeStore,
+                category: safeCat,
+                imageUrl: safeUrl,
+                views: 1,
+                updatedAt: serverTimestamp(),
+              });
+            } catch {}
+          }
+        }
+        sendWebPresence(true, true);
+      }
+
+      function getSafeImageUrl(url) {
+        if (typeof url !== "string") return "";
+        const trimmed = url.trim();
+        if (trimmed.startsWith("https://")) return trimmed;
+        if (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(trimmed)) {
+          return trimmed;
+        }
+        return "";
+      }
+
+      function formatRupiah(amount) {
+        const num = Number(amount || 0);
+        return "Rp " + Math.round(num).toLocaleString("id-ID");
+      }
+
+      function normalizeWaPhone(raw) {
+        const digits = String(raw || "").replace(/[^0-9]/g, "");
+        if (!digits) return "";
+        if (digits.startsWith("0")) return "62" + digits.slice(1);
+        if (digits.startsWith("62")) return digits;
+        return "62" + digits;
+      }
+
+      function buildWaLink(phone, message) {
+        const normalized = normalizeWaPhone(phone);
+        if (!normalized) return "";
+        return "https://wa.me/" + normalized + "?text=" + encodeURIComponent(message);
+      }
+
+      function extractIdentifier() {
+        const params = new URLSearchParams(window.location.search);
+        const queryId = (params.get("id") || params.get("store") || "").trim();
+        if (queryId) return queryId;
+
+        const pathParts = window.location.pathname.split("/").filter(Boolean);
+        const tokoIdx = pathParts.indexOf("toko");
+        if (tokoIdx >= 0 && pathParts[tokoIdx + 1]) {
+          return decodeURIComponent(pathParts[tokoIdx + 1]).trim();
+        }
+        return DEFAULT_STORE_ID;
+      }
+
+      function showError(msg) {
+        errorBanner.textContent = msg;
+        errorBanner.classList.remove("hidden");
+      }
+
+      function renderStoreHeader(store) {
+        document.title = store.storeName + " — Katalog JOEMBE";
+        storeNameEl.textContent = store.storeName;
+
+        const metaParts = [];
+        if (store.location) metaParts.push(store.location);
+        if (store.freeShippingThreshold > 0) {
+          metaParts.push("Gratis ongkir min. " + formatRupiah(store.freeShippingThreshold));
+        }
+        storeMetaEl.textContent = metaParts.join(" · ");
+        storeTaglineEl.textContent = store.tagline || "";
+
+        storeAvatar.textContent = "";
+        const safeLogo = getSafeImageUrl(store.photoUrl || store.logoUrl || "");
+        if (safeLogo) {
+          const img = document.createElement("img");
+          img.src = safeLogo;
+          img.alt = "Foto " + store.storeName;
+          img.loading = "eager";
+          storeAvatar.appendChild(img);
+        } else {
+          storeAvatar.textContent = (store.storeName || "J").trim().charAt(0).toUpperCase();
+        }
+
+        const waMsg =
+          "Halo " + store.storeName + ", saya melihat katalog toko Anda di JOEMBE dan ingin bertanya.";
+        const waHref = buildWaLink(store.whatsappNumber, waMsg);
+        if (waHref) {
+          waSellerBtn.href = waHref;
+          waSellerBtn.classList.remove("hidden");
+        } else {
+          waSellerBtn.classList.add("hidden");
+        }
+
+        const deepLink = "joembe://toko/" + encodeURIComponent(store.id || DEFAULT_STORE_ID);
+        openAppBtn.href = deepLink;
+        topOpenAppBtn.href = deepLink;
+
+        storeHeader.classList.remove("hidden");
+      }
+
+      function renderProducts() {
+        const keyword = searchInput.value.trim().toLowerCase();
+        const visible = keyword
+          ? loadedProducts.filter((p) => {
+              const hay = [p.name, p.category, p.description, p.material]
+                .filter(Boolean)
+                .join(" ")
+                .toLowerCase();
+              return hay.includes(keyword);
+            })
+          : loadedProducts;
+
+        productGrid.textContent = "";
+
+        if (visible.length === 0) {
+          emptyState.textContent = keyword
+            ? 'Tidak ada produk yang cocok dengan "' + searchInput.value.trim() + '".'
+            : "Belum ada produk aktif di toko ini.";
+          emptyState.classList.remove("hidden");
+          return;
+        }
+        emptyState.classList.add("hidden");
+
+        const frag = document.createDocumentFragment();
+        for (const prod of visible) {
+          const card = document.createElement("article");
+          card.className = "card";
+
+          const imgWrap = document.createElement("div");
+          imgWrap.className = "card-img-wrap";
+          const safeImg = getSafeImageUrl(imageMap.get(prod.id) || prod.imageUrl || "");
+          if (safeImg) {
+            const img = document.createElement("img");
+            img.src = safeImg;
+            img.alt = prod.name || "Produk";
+            img.loading = "lazy";
+            imgWrap.appendChild(img);
+          } else {
+            imgWrap.textContent = (prod.name || "P").trim().charAt(0).toUpperCase();
+          }
+          card.appendChild(imgWrap);
+
+          const body = document.createElement("div");
+          body.className = "card-body";
+
+          if (prod.category) {
+            const cat = document.createElement("div");
+            cat.className = "card-cat";
+            cat.textContent = prod.category;
+            body.appendChild(cat);
+          }
+
+          const title = document.createElement("h2");
+          title.className = "card-title";
+          title.textContent = prod.name || "Produk";
+          body.appendChild(title);
+
+          const price = document.createElement("div");
+          price.className = "card-price";
+          price.textContent = formatRupiah(prod.price);
+          body.appendChild(price);
+
+          const stock = document.createElement("div");
+          stock.className = "card-stock";
+          stock.textContent =
+            Number(prod.stock || 0) > 0 ? "Stok: " + prod.stock : "Stok habis";
+          body.appendChild(stock);
+
+          const inquiryPrice = Math.round(Number(prod.price || 0)).toLocaleString("id-ID");
+          const inquiryStore = currentStore ? currentStore.storeName : "JOEMBE";
+          const waOrderHref = buildWaLink(
+            currentStore ? currentStore.whatsappNumber : "",
+            "Halo, saya mau tanya produk " +
+              (prod.name || "Produk") +
+              " harga Rp" +
+              inquiryPrice +
+              " di toko " +
+              inquiryStore +
+              ". Masih ada stoknya?"
+          );
+          const actions = document.createElement("div");
+          actions.className = "card-actions";
+          const a = document.createElement("a");
+          a.className = "btn btn-wa btn-sm";
+          if (waOrderHref) {
+            a.href = waOrderHref;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.addEventListener("click", () => {
+              trackWebProductClick(prod);
+            });
+          } else {
+            a.href = "#";
+            a.addEventListener("click", (e) => {
+              e.preventDefault();
+              window.alert("Nomor WhatsApp penjual belum tersedia");
+            });
+          }
+          a.textContent = "Tanya via WhatsApp";
+          actions.appendChild(a);
+          body.appendChild(actions);
+
+          imgWrap.addEventListener("click", () => {
+            trackWebProductClick(prod);
+          });
+          card.appendChild(body);
+          frag.appendChild(card);
+        }
+        productGrid.appendChild(frag);
+      }
+
+      async function resolveStore(identifier) {
+        if (!identifier || identifier.toLowerCase() === DEFAULT_STORE_ID) {
+          let cfg = {};
+          try {
+            const snap = await getDoc(doc(db, "shopConfig", "public"));
+            if (snap.exists()) cfg = snap.data() || {};
+          } catch {
+            // Use defaults if config doc hasn't been created yet
+          }
+          return {
+            id: DEFAULT_STORE_ID,
+            slug: DEFAULT_STORE_ID,
+            storeName: cfg.storeName || "JOEMBE",
+            tagline:
+              cfg.tagline ||
+              "Jualen Online Etam Muara Bengkal — belanja kebutuhan harian dan produk pilihan lokal.",
+            location: "Muara Bengkal",
+            whatsappNumber: cfg.whatsappNumber || "",
+            freeShippingThreshold: Number(cfg.freeShippingThreshold || 0),
+          };
+        }
+
+        // Try direct document ID lookup first
+        try {
+          const directSnap = await getDoc(doc(db, "stores", identifier));
+          if (directSnap.exists()) {
+            const data = directSnap.data() || {};
+            if (data.active !== false) {
+              return { id: directSnap.id, ...data };
+            }
+          }
+        } catch {
+          // Proceed to slug lookup
+        }
+
+        // Fallback: lookup by slug
+        const slugQuery = query(
+          collection(db, "stores"),
+          where("slug", "==", identifier.toLowerCase()),
+          where("active", "==", true),
+          limit(1)
+        );
+        const slugSnap = await getDocs(slugQuery);
+        if (!slugSnap.empty) {
+          const matched = slugSnap.docs[0];
+          return { id: matched.id, ...(matched.data() || {}) };
+        }
+        return null;
+      }
+
+      async function fetchImagesForPage(ids) {
+        const missing = ids.filter((id) => id && !imageMap.has(id));
+        if (missing.length === 0) return;
+
+        for (let i = 0; i < missing.length; i += 20) {
+          const chunk = missing.slice(i, i + 20);
+          try {
+            const imgSnap = await getDocs(
+              query(
+                collection(db, "productImages"),
+                where(documentId(), "in", chunk),
+                where("active", "==", true)
+              )
+            );
+            imgSnap.docs.forEach((d) => {
+              const data = d.data();
+              if (data && typeof data.dataUrl === "string" && data.dataUrl.length > 0) {
+                imageMap.set(d.id, data.dataUrl);
+              }
+            });
+          } catch {
+            // Leave fallback URL if image batch fails
+          }
+        }
+      }
+
+      function updateFooterUi() {
+        bottomSentinel.classList.remove("hidden");
+        if (isLoadingMore) {
+          loadMoreSpinner.classList.remove("hidden");
+          loadMoreLabel.textContent = "Memuat produk berikutnya...";
+          loadMoreBtn.classList.add("hidden");
+        } else if (!hasMore) {
+          loadMoreSpinner.classList.add("hidden");
+          loadMoreLabel.textContent =
+            loadedProducts.length > 0 ? "Semua produk sudah ditampilkan" : "";
+          loadMoreBtn.classList.add("hidden");
+        } else {
+          loadMoreSpinner.classList.add("hidden");
+          loadMoreLabel.textContent = "";
+          loadMoreBtn.classList.remove("hidden");
+        }
+      }
+
+      function matchesStore(prod) {
+        if (!currentStore) return false;
+        const effectiveStoreId = (prod.storeId || "").trim() || DEFAULT_STORE_ID;
+        return effectiveStoreId === currentStore.id;
+      }
+
+      async function loadNextPage() {
+        if (!currentStore || isLoadingMore || !hasMore) return;
+        isLoadingMore = true;
+        updateFooterUi();
+
+        try {
+          let snap;
+          if (!useFallbackQuery && currentStore.id !== DEFAULT_STORE_ID) {
+            try {
+              const parts = [
+                where("active", "==", true),
+                where("storeId", "==", currentStore.id),
+                orderBy("createdAt", "desc"),
+              ];
+              if (lastDoc) parts.push(startAfter(lastDoc));
+              parts.push(limit(PAGE_SIZE));
+              snap = await getDocs(query(collection(db, "products"), ...parts));
+            } catch (err) {
+              if (err && err.code === "failed-precondition") {
+                useFallbackQuery = true;
+                snap = null;
+              } else {
+                throw err;
+              }
+            }
+          }
+
+          if (!snap) {
+            const parts = [where("active", "==", true), orderBy("createdAt", "desc")];
+            if (lastDoc) parts.push(startAfter(lastDoc));
+            parts.push(limit(PAGE_SIZE));
+            snap = await getDocs(query(collection(db, "products"), ...parts));
+          }
+
+          const docs = snap.docs;
+          if (docs.length > 0) {
+            lastDoc = docs[docs.length - 1];
+          }
+          if (docs.length < PAGE_SIZE) {
+            hasMore = false;
+          }
+
+          const newIds = [];
+          for (const d of docs) {
+            if (seenIds.has(d.id)) continue;
+            const prod = { id: d.id, ...(d.data() || {}) };
+            if (!matchesStore(prod)) continue;
+            seenIds.add(d.id);
+            loadedProducts.push(prod);
+            newIds.push(d.id);
+          }
+
+          if (newIds.length > 0) {
+            await fetchImagesForPage(newIds);
+          }
+
+          renderProducts();
+
+          // If fallback scanned a full page of other stores' products, keep pulling quietly
+          if (useFallbackQuery && newIds.length === 0 && hasMore) {
+            isLoadingMore = false;
+            await loadNextPage();
+            return;
+          }
+        } catch (err) {
+          console.error(err);
+          showError("Gagal memuat daftar produk. Periksa koneksi internet Anda lalu coba lagi.");
+        } finally {
+          isLoadingMore = false;
+          initialLoader.classList.add("hidden");
+          updateFooterUi();
+        }
+      }
+
+      searchInput.addEventListener("input", () => {
+        renderProducts();
+      });
+
+      loadMoreBtn.addEventListener("click", () => {
+        loadNextPage();
+      });
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            if (currentStore && hasMore && !isLoadingMore) {
+              loadNextPage();
+            }
+          }
+        },
+        { rootMargin: "200px" }
+      );
+      observer.observe(bottomSentinel);
+
+      async function init() {
+        const identifier = extractIdentifier();
+        try {
+          const store = await resolveStore(identifier);
+          if (!store) {
+            initialLoader.classList.add("hidden");
+            showError('Toko "' + identifier + '" tidak ditemukan atau sedang nonaktif.');
+            emptyState.textContent = "Kembali ke halaman utama JOEMBE untuk melihat toko aktif lainnya.";
+            emptyState.classList.remove("hidden");
+            return;
+          }
+          currentStore = store;
+          renderStoreHeader(store);
+          searchWrap.classList.remove("hidden");
+          await loadNextPage();
+        } catch (err) {
+          console.error(err);
+          initialLoader.classList.add("hidden");
+          showError("Tidak dapat memuat katalog toko saat ini. Silakan coba beberapa saat lagi.");
+        }
+      }
+
+      init();
+      sendWebPresence(true, false);
+      const heartbeatTimer = window.setInterval(() => {
+        if (document.visibilityState === "visible") {
+          sendWebPresence(true, false);
+        }
+      }, 60000);
+      document.addEventListener("visibilitychange", () => {
+        sendWebPresence(document.visibilityState === "visible", false);
+      });
+      window.addEventListener("pagehide", () => {
+        window.clearInterval(heartbeatTimer);
+        sendWebPresence(false, false);
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "outputDirectory": "public",
+  "rewrites": [
+    { "source": "/toko/:id", "destination": "/toko.html?id=:id" },
+    { "source": "/toko", "destination": "/toko.html?id=joembe-utama" }
+  ]
+}

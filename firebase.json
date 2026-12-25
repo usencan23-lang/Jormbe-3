@@ -1,0 +1,41 @@
+{
+  "firestore": [
+    {
+      "database": "ai-studio-android-joembe1-87c0d54b-8ed1-453f-821a-28637cd8941c",
+      "rules": "firestore.rules",
+      "indexes": "firestore.indexes.json"
+    }
+  ],
+  "hosting": {
+    "public": "public",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "assets/aistudio/**"
+    ],
+    "rewrites": [
+      {
+        "source": "/toko/**",
+        "destination": "/toko.html"
+      },
+      {
+        "source": "/toko",
+        "destination": "/toko.html"
+      },
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  },
+  "emulators": {
+    "firestore": {
+      "host": "127.0.0.1",
+      "port": 8085
+    },
+    "ui": {
+      "enabled": false
+    }
+  }
+}

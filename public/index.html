@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JOEMBE — Katalog Toko Lokal Muara Bengkal</title>
+    <meta
+      name="description"
+      content="Daftar toko online lokal JOEMBE (Jualen Online Etam Muara Bengkal). Buka katalog langsung di browser tanpa download aplikasi."
+    />
+    <meta name="theme-color" content="#1B4332" />
+    <script>
+      (function () {
+        var p = window.location.pathname || "";
+        var m = p.match(/^(.*)\/toko\/([^/]+)\/?$/);
+        if (m && m[2]) {
+          var base = m[1] || "";
+          window.location.replace(
+            base + "/toko.html?id=" + encodeURIComponent(decodeURIComponent(m[2]))
+          );
+        }
+      })();
+    </script>
+    <style>
+      :root {
+        --bg: #f8f8f6;
+        --surface: #ffffff;
+        --border: #e5e5e0;
+        --ink: #171717;
+        --muted: #57534e;
+        --primary: #1b4332;
+        --primary-soft: #eef5f1;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      header {
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        padding: 20px 16px;
+        text-align: center;
+      }
+      h1 {
+        margin: 0 0 6px;
+        color: var(--primary);
+        font-size: 26px;
+        letter-spacing: 0.04em;
+      }
+      .subtitle {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      main {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 20px 16px 40px;
+      }
+      .list {
+        display: grid;
+        gap: 12px;
+      }
+      .store-link {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px;
+        text-decoration: none;
+        color: inherit;
+      }
+      .store-link:hover {
+        border-color: var(--primary);
+      }
+      .avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: var(--primary-soft);
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 20px;
+        flex-shrink: 0;
+      }
+      .info h2 {
+        margin: 0 0 4px;
+        font-size: 16px;
+      }
+      .info p {
+        margin: 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .note {
+        text-align: center;
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>JOEMBE</h1>
+      <p class="subtitle">Jualen Online Etam Muara Bengkal</p>
+    </header>
+    <main>
+      <div id="storeList" class="list">
+        <a class="store-link" href="./toko.html?id=joembe-utama">
+          <div class="avatar">J</div>
+          <div class="info">
+            <h2>JOEMBE (Toko Utama)</h2>
+            <p>Muara Bengkal · Buka katalog tanpa aplikasi</p>
+          </div>
+        </a>
+      </div>
+      <p id="statusNote" class="note">Memuat daftar toko aktif...</p>
+    </main>
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+      import {
+        collection,
+        getDocs,
+        getFirestore,
+        limit,
+        query,
+        where,
+      } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+      const app = initializeApp({
+        apiKey: "AIzaSyDOErAlfkuUG4pgz1LYxx3OAm9-rstzqqU",
+        authDomain: "gen-lang-client-0907902769.firebaseapp.com",
+        projectId: "gen-lang-client-0907902769",
+        storageBucket: "gen-lang-client-0907902769.firebasestorage.app",
+        messagingSenderId: "609858661480",
+      });
+      const db = getFirestore(
+        app,
+        "ai-studio-android-joembe1-87c0d54b-8ed1-453f-821a-28637cd8941c"
+      );
+
+      const listEl = document.getElementById("storeList");
+      const statusEl = document.getElementById("statusNote");
+
+      async function loadStores() {
+        try {
+          const snap = await getDocs(
+            query(collection(db, "stores"), where("active", "==", true), limit(50))
+          );
+          if (snap.empty) {
+            statusEl.textContent = "Pilih toko untuk melihat katalog produk.";
+            return;
+          }
+          for (const d of snap.docs) {
+            const data = d.data() || {};
+            const slug = (data.slug || d.id || "").trim();
+            const name = data.storeName || "Toko";
+            const a = document.createElement("a");
+            a.className = "store-link";
+            a.href = "./toko.html?id=" + encodeURIComponent(slug);
+
+            const avatar = document.createElement("div");
+            avatar.className = "avatar";
+            avatar.textContent = name.charAt(0).toUpperCase();
+
+            const info = document.createElement("div");
+            info.className = "info";
+            const h2 = document.createElement("h2");
+            h2.textContent = name;
+            const p = document.createElement("p");
+            p.textContent = (data.location || "Muara Bengkal") + " · " + (data.tagline || "Lihat katalog");
+            info.appendChild(h2);
+            info.appendChild(p);
+
+            a.appendChild(avatar);
+            a.appendChild(info);
+            listEl.appendChild(a);
+          }
+          statusEl.textContent = "";
+        } catch {
+          statusEl.textContent = "Pilih JOEMBE (Toko Utama) di atas untuk melihat produk.";
+        }
+      }
+
+      loadStores();
+    </script>
+  </body>
+</html>

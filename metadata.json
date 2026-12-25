@@ -1,0 +1,6 @@
+{
+  "name": "JOEMBE",
+  "description": "JOEMBE (Jualen Online Etam Muara Bengkal) — aplikasi marketplace lokal multi-toko dengan keranjang belanja, checkout per toko, pelacakan pesanan, import produk JSON KasirToko, dan dashboard penjual.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
