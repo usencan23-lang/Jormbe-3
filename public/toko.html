@@ -794,16 +794,30 @@
         }
 
         // Fallback: lookup by slug
-        const slugQuery = query(
-          collection(db, "stores"),
-          where("slug", "==", identifier.toLowerCase()),
-          where("active", "==", true),
-          limit(1)
+        try {
+          const slugQuery = query(
+            collection(db, "stores"),
+            where("slug", "==", identifier.toLowerCase()),
+            where("active", "==", true),
+            limit(1)
+          );
+          const slugSnap = await getDocs(slugQuery);
+          if (!slugSnap.empty) {
+            const matched = slugSnap.docs[0];
+            return { id: matched.id, ...(matched.data() || {}) };
+          }
+        } catch {
+          // Proceed to single-field active stores fallback
+        }
+        const activeSnap = await getDocs(
+          query(collection(db, "stores"), where("active", "==", true), limit(100))
         );
-        const slugSnap = await getDocs(slugQuery);
-        if (!slugSnap.empty) {
-          const matched = slugSnap.docs[0];
-          return { id: matched.id, ...(matched.data() || {}) };
+        const lowerId = identifier.toLowerCase();
+        for (const d of activeSnap.docs) {
+          const data = d.data() || {};
+          if (d.id === identifier || String(data.slug || "").toLowerCase() === lowerId) {
+            return { id: d.id, ...data };
+          }
         }
         return null;
       }
@@ -829,7 +843,20 @@
               }
             });
           } catch {
-            // Leave fallback URL if image batch fails
+            // Fallback to direct document gets if batch query requires an index
+            await Promise.all(
+              chunk.map(async (id) => {
+                try {
+                  const snap = await getDoc(doc(db, "productImages", id));
+                  if (snap.exists()) {
+                    const data = snap.data();
+                    if (data && typeof data.dataUrl === "string" && data.dataUrl.length > 0) {
+                      imageMap.set(snap.id, data.dataUrl);
+                    }
+                  }
+                } catch {}
+              })
+            );
           }
         }
       }
@@ -865,6 +892,7 @@
 
         try {
           let snap;
+          let usedZeroIndex = false;
           if (!useFallbackQuery && currentStore.id !== DEFAULT_STORE_ID) {
             try {
               const parts = [
@@ -886,17 +914,34 @@
           }
 
           if (!snap) {
-            const parts = [where("active", "==", true), orderBy("createdAt", "desc")];
-            if (lastDoc) parts.push(startAfter(lastDoc));
-            parts.push(limit(PAGE_SIZE));
-            snap = await getDocs(query(collection(db, "products"), ...parts));
+            try {
+              const parts = [where("active", "==", true), orderBy("createdAt", "desc")];
+              if (lastDoc) parts.push(startAfter(lastDoc));
+              parts.push(limit(PAGE_SIZE));
+              snap = await getDocs(query(collection(db, "products"), ...parts));
+            } catch (err) {
+              if (err && err.code === "failed-precondition") {
+                usedZeroIndex = true;
+                snap = await getDocs(
+                  query(collection(db, "products"), where("active", "==", true), limit(200))
+                );
+              } else {
+                throw err;
+              }
+            }
           }
 
-          const docs = snap.docs;
-          if (docs.length > 0) {
+          const docs = usedZeroIndex
+            ? [...snap.docs].sort((a, b) => {
+                const sa = a.data()?.createdAt?.seconds || 0;
+                const sb = b.data()?.createdAt?.seconds || 0;
+                return sb - sa;
+              })
+            : snap.docs;
+          if (!usedZeroIndex && docs.length > 0) {
             lastDoc = docs[docs.length - 1];
           }
-          if (docs.length < PAGE_SIZE) {
+          if (usedZeroIndex || docs.length < PAGE_SIZE) {
             hasMore = false;
           }
 
@@ -917,7 +962,7 @@
           renderProducts();
 
           // If fallback scanned a full page of other stores' products, keep pulling quietly
-          if (useFallbackQuery && newIds.length === 0 && hasMore) {
+          if (!usedZeroIndex && useFallbackQuery && newIds.length === 0 && hasMore) {
             isLoadingMore = false;
             await loadNextPage();
             return;

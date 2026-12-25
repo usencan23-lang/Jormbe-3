@@ -539,28 +539,82 @@ class JoembeRepository(private val firestore: FirebaseFirestore?) {
         }
 
         return try {
+            val usedNoIndexFallback: Boolean
             val snap = try {
                 runQuery(includeStore = true, includeCategory = true)
             } catch (e: FirebaseFirestoreException) {
                 if (e.code == FirebaseFirestoreException.Code.FAILED_PRECONDITION && (hasStoreFilter || hasCategoryFilter)) {
                     // Fallback to base (active + createdAt DESC) index if compound filter index isn't deployed yet
-                    runQuery(includeStore = false, includeCategory = false)
+                    try {
+                        runQuery(includeStore = false, includeCategory = false)
+                    } catch (inner: FirebaseFirestoreException) {
+                        if (inner.code == FirebaseFirestoreException.Code.FAILED_PRECONDITION) {
+                            null
+                        } else {
+                            throw inner
+                        }
+                    }
+                } else if (e.code == FirebaseFirestoreException.Code.FAILED_PRECONDITION) {
+                    null
                 } else {
                     throw e
                 }
             }
-            val rawProducts = snap.documents.map { mapProduct(it) }
+
+            val rawProducts: List<Product>
+            val lastDocOut: DocumentSnapshot?
+            val hasMoreOut: Boolean
+            val emptyDb: Boolean
+
+            if (snap != null) {
+                usedNoIndexFallback = false
+                rawProducts = snap.documents.map { mapProduct(it) }
+                lastDocOut = snap.documents.lastOrNull()
+                hasMoreOut = snap.documents.size >= pageSize.toInt()
+                emptyDb = lastDocument == null && !hasStoreFilter && !hasCategoryFilter && snap.isEmpty
+            } else {
+                // Zero-index fallback: works on a brand-new Firestore DB before composite indexes are built
+                usedNoIndexFallback = true
+                val fallbackSnap = db.collection("products")
+                    .whereEqualTo("active", true)
+                    .limit(200)
+                    .get()
+                    .await()
+                val allActive = fallbackSnap.documents
+                    .map { mapProduct(it) }
+                    .sortedByDescending { it.createdAt?.seconds ?: 0L }
+                rawProducts = allActive.filter { prod ->
+                    val storeOk = !hasStoreFilter || (prod.storeId?.trim()?.takeIf { it.isNotEmpty() } ?: DEFAULT_STORE_ID) == storeId
+                    val catOk = !hasCategoryFilter || prod.category.equals(category, ignoreCase = true)
+                    storeOk && catOk
+                }
+                lastDocOut = null
+                hasMoreOut = false
+                emptyDb = !hasStoreFilter && !hasCategoryFilter && fallbackSnap.isEmpty
+            }
+
             val imgMap = fetchPublicProductImagesByIds(rawProducts.map { it.id })
-            val isFirstPageUnfiltered = lastDocument == null && !hasStoreFilter && !hasCategoryFilter
-            Result.success(
-                ProductPageResult(
-                    products = rawProducts,
-                    images = imgMap,
-                    lastDocument = snap.documents.lastOrNull(),
-                    hasMore = snap.documents.size >= pageSize.toInt(),
-                    emptyDatabase = isFirstPageUnfiltered && snap.isEmpty,
-                ),
-            )
+            if (usedNoIndexFallback) {
+                Result.success(
+                    ProductPageResult(
+                        products = rawProducts,
+                        images = imgMap,
+                        lastDocument = null,
+                        hasMore = false,
+                        emptyDatabase = emptyDb,
+                    ),
+                )
+            } else {
+                Result.success(
+                    ProductPageResult(
+                        products = rawProducts,
+                        images = imgMap,
+                        lastDocument = lastDocOut,
+                        hasMore = hasMoreOut,
+                        emptyDatabase = emptyDb,
+                    ),
+                )
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -576,12 +630,30 @@ class JoembeRepository(private val firestore: FirebaseFirestore?) {
         val result = mutableMapOf<String, String>()
         return try {
             for (chunk in cleanIds.chunked(20)) {
-                val snap = db.collection("productImages")
-                    .whereEqualTo("active", true)
-                    .whereIn(FieldPath.documentId(), chunk)
-                    .get()
-                    .await()
-                result.putAll(extractImageMap(snap.documents))
+                try {
+                    val snap = db.collection("productImages")
+                        .whereEqualTo("active", true)
+                        .whereIn(FieldPath.documentId(), chunk)
+                        .get()
+                        .await()
+                    result.putAll(extractImageMap(snap.documents))
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    // Fallback to direct document reads if composite/in index isn't ready
+                    for (id in chunk) {
+                        try {
+                            val doc = db.collection("productImages").document(id).get().await()
+                            if (doc.exists()) {
+                                result.putAll(extractImageMap(listOf(doc)))
+                            }
+                        } catch (ce: CancellationException) {
+                            throw ce
+                        } catch (_: Exception) {
+                            // Ignore missing/unreadable single image
+                        }
+                    }
+                }
             }
             result
         } catch (e: CancellationException) {
