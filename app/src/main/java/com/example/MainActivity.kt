@@ -56,14 +56,16 @@ class MainActivity : ComponentActivity() {
                 data.host.equals("toko", ignoreCase = true) -> {
                 data.pathSegments.firstOrNull() ?: data.getQueryParameter("id")
             }
-            data.scheme.equals("https", ignoreCase = true) &&
-                data.host.equals("gen-lang-client-0907902769.web.app", ignoreCase = true) -> {
+            data.scheme.equals("https", ignoreCase = true) && (
+                data.host.equals("usencan23-lang.github.io", ignoreCase = true) ||
+                    data.host.equals("gen-lang-client-0907902769.web.app", ignoreCase = true)
+                ) -> {
                 val segments = data.pathSegments
                 val tokoIdx = segments.indexOf("toko")
                 if (tokoIdx >= 0 && tokoIdx + 1 < segments.size) {
                     segments[tokoIdx + 1]
                 } else {
-                    data.getQueryParameter("id")
+                    data.getQueryParameter("id") ?: data.getQueryParameter("store")
                 }
             }
             else -> null

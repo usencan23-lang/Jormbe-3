@@ -52,6 +52,15 @@
                     android:host="gen-lang-client-0907902769.web.app"
                     android:pathPrefix="/toko" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="usencan23-lang.github.io"
+                    android:pathPrefix="/Jormbe-3/toko" />
+            </intent-filter>
         </activity>
     </application>
 

@@ -13,11 +13,12 @@ import java.util.Locale
 const val DEFAULT_STORE_ID = "joembe-utama"
 const val DEFAULT_SELLER_ID = "admin"
 const val DEFAULT_STORE_LOCATION = "Muara Bengkal"
-const val JOEMBE_WEB_CATALOG_BASE_URL = "https://gen-lang-client-0907902769.web.app"
+const val JOEMBE_WEB_CATALOG_BASE_URL = "https://usencan23-lang.github.io/Jormbe-3"
 
 fun buildStoreCatalogWebUrl(storeIdOrSlug: String): String {
     val clean = storeIdOrSlug.trim().ifEmpty { DEFAULT_STORE_ID }
-    return "$JOEMBE_WEB_CATALOG_BASE_URL/toko/$clean"
+    val encoded = URLEncoder.encode(clean, "UTF-8").replace("+", "%20")
+    return "$JOEMBE_WEB_CATALOG_BASE_URL/toko.html?id=$encoded"
 }
 
 fun buildStoreCatalogShareMessage(catalogUrl: String): String =
